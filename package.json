@@ -94,7 +94,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
-    "@commitlint/types": "21.2.3",
+    "@commitlint/types": "21.3.0",
     "@pnpm/types": "1102.1.4",
     "@stylistic/eslint-plugin": "6.0.1",
     "@types/lodash": "4.17.27",
