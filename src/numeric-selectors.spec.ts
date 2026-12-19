@@ -2,12 +2,14 @@ import {
   maxBy,
   maxByFn,
   maxByProperty,
+  maxElementBy,
   meanBy,
   meanByFn,
   meanByProperty,
   minBy,
   minByFn,
   minByProperty,
+  minElementBy,
   sumBy,
   sumByFn,
   sumByProperty,
@@ -40,6 +42,18 @@ const aggregates = [
     expected  : 6,
   },
 ];
+
+it("accepts numeric record keys when the row type is explicit", () => {
+  interface Row { a: { 1: number; }; }
+  const rows = [{ a: { 1: 2 } }, { a: { 1: 6 } }];
+
+  for (const { by, byProperty, expected } of aggregates) {
+    expect(by<Row>(rows, "a[1]")).toBe(expected);
+    expect(byProperty<Row>(rows, "a.1")).toBe(expected);
+  }
+  expect(maxElementBy<Row>(rows, "a[1]")).toBe(rows[1]);
+  expect(minElementBy<Row>(rows, "a.1")).toBe(rows[0]);
+});
 
 it.each(aggregates)("should select numeric scores with $by.name", ({ by, byFn, byProperty, expected }) => {
   const key = Symbol("score");

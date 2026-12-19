@@ -62,11 +62,16 @@ describe("lodash compatibility", () => {
     }
   });
 
-  it("checks the prototype chain without consulting a read-only tag", () => {
-    const value = Object.defineProperty({}, Symbol.toStringTag, { value: "Custom" });
+  it("accepts records with read-only tags even when they name a built-in namespace", () => {
+    for (const tag of ["Custom", "Math", "JSON", "Intl", "Reflect", "Atomics", "Temporal", "Temporal.Now"]) {
+      const record = Object.defineProperty({ id: 1 }, Symbol.toStringTag, {
+        configurable: true,
+        value       : tag,
+      });
 
-    expect(isPlainObject(value)).toBe(true);
-    expect(lodashIsPlainObject(value)).toBe(false);
+      expect(isPlainObject(record)).toBe(true);
+      expect(lodashIsPlainObject(record)).toBe(false);
+    }
   });
 
   it("does not add an own tag to an object with an inherited tag", () => {
@@ -86,7 +91,12 @@ describe("lodash compatibility", () => {
 it("rejects namespaces, arguments, and records rooted at a custom null-prototype object", () => {
   for (const value of [
     Math,
-    ...foreignValues("Math", "(function () { return arguments; })()", "Object.create(Object.create(null))"),
+    JSON,
+    Intl,
+    Reflect,
+    Atomics,
+    ...foreignValues("Math", "JSON", "Intl", "Reflect", "Atomics"),
+    ...foreignValues("(function () { return arguments; })()", "Object.create(Object.create(null))"),
   ]) {
     expect(isPlainObject(value)).toBe(false);
     expect(lodashIsPlainObject(value)).toBe(false);
@@ -110,4 +120,47 @@ it("distinguishes a custom Math tag from the Math namespace", () => {
   expect(lodashIsPlainObject(taggedRecord)).toBe(false);
   expect(isPlainObject(untaggedMath)).toBe(false);
   expect(lodashIsPlainObject(untaggedMath)).toBe(true);
+});
+
+it("recognizes foreign Math without relying on a configurable function", () => {
+  const [math] = foreignValues("Reflect.deleteProperty(Math, 'abs'); Math");
+
+  expect(isPlainObject(math)).toBe(false);
+  expect(lodashIsPlainObject(math)).toBe(false);
+});
+
+it("distinguishes a record with its own parser from JSON missing its parser", () => {
+  const record = Object.defineProperties({}, {
+    [Symbol.toStringTag]: { value: "JSON" },
+    parse               : { value: () => 1 },
+  });
+  const [json] = foreignValues("Reflect.deleteProperty(JSON, 'parse'); JSON");
+
+  expect(isPlainObject(record)).toBe(true);
+  expect(isPlainObject(json)).toBe(false);
+});
+
+it("rejects dates that have been given a record prototype", () => {
+  const date = Object.setPrototypeOf(new Date(0), Object.prototype);
+  const [foreignDate] = foreignValues("Object.setPrototypeOf(new Date(0), null)");
+
+  for (const value of [date, foreignDate]) {
+    expect(isPlainObject(value)).toBe(false);
+    expect(lodashIsPlainObject(value)).toBe(false);
+  }
+});
+
+it("distinguishes a date from a record without reading a tag getter", () => {
+  const date = Object.setPrototypeOf(new Date(0), Object.prototype);
+  const record = {};
+  const tag = {
+    get(): never {
+      throw new Error("unexpected tag read");
+    },
+  };
+
+  Object.defineProperty(record, Symbol.toStringTag, tag);
+  Object.defineProperty(date, Symbol.toStringTag, tag);
+  expect(isPlainObject(record)).toBe(true);
+  expect(isPlainObject(date)).toBe(false);
 });

@@ -1,4 +1,4 @@
-import { get } from "@extremejs/utils";
+import { get, iteratee, property } from "@extremejs/utils";
 import { get as lodashGet } from "lodash";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
@@ -38,6 +38,28 @@ it("should return value of the provided property in an array", () => {
 });
 
 describe("lodash compatibility", () => {
+  it("allows inherited Object members, a missing prototype, and explicit overrides", () => {
+    const record = { a: 1 };
+    const read = get(record, ["toString"]);
+    const accessor = property("toString");
+    const constructor = iteratee("constructor", 0)(record);
+
+    expect(read).toBe(lodashGet(record, ["toString"]));
+    expect(accessor(record)).toBe(read);
+    expect(constructor).toBe(Object);
+    expectTypeOf(read).toEqualTypeOf<(() => string) | undefined>();
+    expectTypeOf(get(record, "toString")).toEqualTypeOf<typeof read>();
+    expectTypeOf(get({ record }, "record.toString")).toEqualTypeOf<typeof read>();
+    expectTypeOf(accessor(record)).toEqualTypeOf<typeof read>();
+    expectTypeOf(constructor).toEqualTypeOf<typeof Object.prototype.constructor | number>();
+
+    const bare = { a: 1 };
+    Object.setPrototypeOf(bare, null);
+    expect(accessor(bare)).toBeUndefined();
+    expect(iteratee("constructor", 0)(bare)).toBe(0);
+    expectTypeOf(get({ toString: 3 }, "toString")).toEqualTypeOf<number>();
+  });
+
   it("uses explicit segments for literal keys and mixed key types", () => {
     const token = Symbol("token");
     const value = { "a.b": { "a[b]": [{ "": { [token]: 2 } }] } };
@@ -174,5 +196,44 @@ describe("lodash compatibility", () => {
     expect(get(value, -0)).toBe("zero");
     expect(lodashGet(value, -0)).toBe("negative zero");
     expect(get(value, 0)).toBe(lodashGet(value, 0));
+  });
+
+  it("uses the same numeric keys in direct, dotted, bracketed, and segment reads", () => {
+    const row = { a: { 1: 7 } };
+    const values = [row];
+    const keys = {
+      "0" : "zero",
+      "-0": "negative",
+    };
+
+    expect(get(values, 0)).toBe(row);
+    expectTypeOf(get(values, 0)).toEqualTypeOf<typeof row | undefined>();
+    expect(get(keys, -0)).toBe("zero");
+    expect(get(keys, "-0")).toBe("negative");
+    expect(get(row.a, "1")).toBe(7);
+    expect(get(row, "a.1")).toBe(lodashGet(row, "a.1"));
+    expect(get(row, "a[1]")).toBe(get(row, ["a", 1]));
+    expectTypeOf(get(row, "a[1]")).toEqualTypeOf<number>();
+  });
+
+  it("keeps literal decimal points and leading zeros distinct from numeric paths", () => {
+    const row = {
+      "a" : { 1.5: 7 },
+      "01": 8,
+    };
+
+    expect(get(row, ["a", 1.5])).toBe(7);
+    expect(get(row.a, 1.5)).toBe(7);
+    expect(get(row, "01")).toBe(8);
+    expectTypeOf(() => {
+      // @ts-expect-error A dot separates path components.
+      get(row.a, "1.5");
+
+      // @ts-expect-error A decimal key needs an explicit segment.
+      get(row, "a.1.5");
+
+      // @ts-expect-error Numeric 1 does not select the key "01".
+      get(row, 1);
+    }).toBeFunction();
   });
 });
