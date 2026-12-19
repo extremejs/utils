@@ -5,13 +5,15 @@ description: Port one named Lodash method or alias to @extremejs/utils, or check
 
 # Import one Lodash method
 
-Start with a name, for example `$import-lodash take`. Run commands from the repository root.
+Start with a name, for example `$import-lodash take`. Run commands from the repository root. In a fresh checkout, use the Node version in [.node-version](../../../.node-version) and run `pnpm install --frozen-lockfile`.
 
 ## Find the capability
 
 1. Read `devDependencies.lodash` in [package.json](../../../package.json). Use that exact main package for comparisons and the matching Git tag for [the API reference and upstream tests](../../../LODASH_COMPATIBILITY.md). Follow the links at the top of the inventory. Keep the pin and references together on upgrades.
 2. Resolve aliases in the tagged `doc/README.md`. Find the canonical entry in the inventory and check [public exports](../../../src/index.ts), JSDoc and specs by behavior. For example, Lodash `first` aliases `head`, which maps to ExtremeJS [first](../../../src/first.ts). ExtremeJS [head](../../../src/head.ts) maps to Lodash `initial`.
-3. For **Missing**, implement the named capability. For **Partial**, target the recorded gap. For **Covered**, verify the existing calls and report them if complete. Keep **Deferred** sequence and wrapper APIs separate and leave `lodash/fp` out of scope.
+3. For **Missing**, implement the named capability. For **Partial**, target the recorded gap. Keep **Deferred** sequence and wrapper APIs separate and leave `lodash/fp` out of scope.
+
+For **Covered**, check the documented calls against the tagged scenarios, run the focused specs and inspect the paired workloads or recorded exceptions. If the mapping holds and no changes are needed, report the local calls and differences and stop. For example, `$import-lodash first` leads to `pnpm test src/first.spec.ts` and [the comparison with Lodash head](../../../src/first.bench.ts).
 
 ## Choose the local contract
 
@@ -30,7 +32,7 @@ Proceed when local examples settle the choice. Ask the maintainer about changes 
 
 For each fair comparison, colocate a `*.bench.ts` file like [sum-by.bench.ts](../../../src/sum-by.bench.ts). Import the public functions from `@extremejs/utils` and `lodash`. Use [`benchmark(context, expected, workload)`](../../../test/benchmark.ts) from `#test` with an independent expected result, ExtremeJS first and a named Lodash alternative. Vary sizes where work scales. Give mutating calls [equivalent fresh inputs](../../../src/fill.bench.ts) on every run. Label and time any [extra work to obtain the same result](../../../src/max-by.bench.ts). If no fair pair exists, explain why in the inventory as for [identity and noop](../../../LODASH_COMPATIBILITY.md#benchmark-exceptions).
 
-Substitute the affected files for the pilot below. Repeat focused commands for each variant.
+Substitute the affected files for the pilot below. Repeat focused commands for each variant with a spec or benchmark. Skip the benchmark command for a documented exception.
 
 ```sh
 pnpm test src/sum-by.spec.ts
