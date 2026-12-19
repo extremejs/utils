@@ -60,6 +60,21 @@ describe("lodash compatibility", () => {
     expectTypeOf(get({ toString: 3 }, "toString")).toEqualTypeOf<number>();
   });
 
+  it("keeps the element type out of inherited and missing array properties", () => {
+    expectTypeOf(get([1], "toString")).toEqualTypeOf<() => string>();
+    expectTypeOf(get([1], "constructor")).toEqualTypeOf<typeof Object.prototype.constructor | undefined>();
+    expectTypeOf(get([1], ["missing"], null)).toEqualTypeOf<null>();
+  });
+
+  it("includes the inherited value when an optional override is absent", () => {
+    const record: { toString?: number; } = { toString: 3 };
+    Reflect.deleteProperty(record, "toString");
+    const result = get(record, ["toString"]);
+
+    expect(result).toBe(lodashGet(record, ["toString"]));
+    expectTypeOf(result).toEqualTypeOf<number | (() => string) | undefined>();
+  });
+
   it("uses explicit segments for literal keys and mixed key types", () => {
     const token = Symbol("token");
     const value = { "a.b": { "a[b]": [{ "": { [token]: 2 } }] } };
@@ -83,6 +98,8 @@ describe("lodash compatibility", () => {
     expect(score).toBeNull();
     expectTypeOf(score).toEqualTypeOf<number | null>();
     expectTypeOf(get(value, "missing")).toEqualTypeOf<number | undefined>();
+    expectTypeOf(get(value, -0)).toEqualTypeOf<number | undefined>();
+    expect(get(value, 0, null)).toBeNull();
   });
 
   it("infers empty components and bracket-first paths as parsed", () => {

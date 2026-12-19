@@ -4,6 +4,7 @@ import { isArguments } from "./is-arguments.js";
 import { isDate } from "./is-date.js";
 
 const objectConstructorSource = Function.prototype.toString.call(Object);
+const nativeFunction = /^function\s+(?<name>\w+)\s*\(\s*\)\s*\{\s*\[native code]\s*}$/;
 const mathConstants = ["PI", "E", "LN2", "LN10", "LOG2E", "LOG10E", "SQRT1_2", "SQRT2"] as const;
 const namespaceMembers = new Map([
   ["Atomics", ["load", "store"]],
@@ -83,7 +84,7 @@ export function isPlainObject(value: unknown): value is RecordT {
 
     if (
       member?.enumerable === false && typeof member.value === "function"
-      && Function.prototype.toString.call(member.value).includes("[native code]")
+      && nativeFunction.exec(Function.prototype.toString.call(member.value))?.groups?.name === key
     ) return false;
   }
 

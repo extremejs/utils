@@ -55,6 +55,28 @@ it("accepts numeric record keys when the row type is explicit", () => {
   expect(minElementBy<Row>(rows, "a.1")).toBe(rows[0]);
 });
 
+it("accepts numeric keys on string dictionaries with an explicit row type", () => {
+  const row: Record<string, number> = { 0: 7 };
+
+  expect(sumBy<typeof row>([row], -0)).toBe(7);
+  expect(sumBy<typeof row>([row], "0")).toBe(7);
+  expect(maxElementBy<typeof row>([row], [0])).toBe(row);
+  expectTypeOf(() => {
+    // @ts-expect-error A decimal point would traverse a second property.
+    sumBy<typeof row>([row], "1.5");
+  }).toBeFunction();
+});
+
+it("requires a numeric override when a missing score would expose an inherited method", () => {
+  const rows: Array<{ toString?: number; }> = [{ toString: 2 }];
+
+  expect(sumBy([{ toString: 2 }], "toString")).toBe(2);
+  expectTypeOf(() => {
+    // @ts-expect-error The inherited toString method is not a numeric score.
+    sumBy(rows, "toString");
+  }).toBeFunction();
+});
+
 it.each(aggregates)("should select numeric scores with $by.name", ({ by, byFn, byProperty, expected }) => {
   const key = Symbol("score");
   const values = [

@@ -9,23 +9,30 @@ type EquivalentKeyT<Key> = Key extends number
     : never;
 
 // A fractional number is a valid direct key, but its dot would split a string path.
-type StringKeyT<Key> = Key extends number ? Exclude<`${ Key }`, `${ string }.${ string }`> : Extract<Key, string>;
+type StringPathComponentT<Key> = Key extends number
+  ? Exclude<`${ Key }`, `${ string }.${ string }`>
+  : Extract<Key, string>;
 
-type BracketKeyT<Key extends string> = Key extends "" | `${ string }${ "." | "[" | "]" }${ string }`
-  ? never
-  : `[${ Key }]`;
+type PathSuffixT<Key extends string> = Key extends "" | `${ string }${ "." | "[" | "]" }${ string }`
+  ? `.${ Key }`
+  : `.${ Key }` | `[${ Key }]`;
 
-type DeclaredKeyT<Value> = keyof {
-  [Key in keyof Value as Record<never, never> extends Record<Key, never> ? never : Key]: Value[Key];
+type RequiredKeyT<Value> = keyof {
+  [Key in keyof Value as Record<never, never> extends Record<Key, never>
+    ? never
+    : Pick<Value, Key> extends Record<Key, unknown> ? Key : never]: Value[Key];
 };
 
-// A record with no declared override may inherit the member or have a null prototype.
+// Without a required override, a record may inherit the member or have a null prototype.
 type InheritedT<Key> = Key extends keyof typeof Object.prototype ? (typeof Object.prototype)[Key] : never;
+
+// TypeScript otherwise includes the array element type for Array<T>[never].
+type LookupT<Value, Key extends keyof Value> = [Key] extends [never] ? never : Value[Key];
 
 type ValueAtKeyT<Value, Key> = Key extends PropertyKey
   ? Value extends null | undefined
     ? undefined
-    : Value[KeyAtT<Value, Key>] | (Key extends DeclaredKeyT<Value> | EquivalentKeyT<DeclaredKeyT<Value>>
+    : LookupT<Value, KeyAtT<Value, Key>> | (Key extends RequiredKeyT<Value> | EquivalentKeyT<RequiredKeyT<Value>>
       ? never
       : InheritedT<Key> | undefined)
   : undefined;
@@ -37,7 +44,7 @@ type KeyAtT<Value, Key> = Key extends number
   : Key extends keyof Value ? Key : MatchingKeysT<Value, Key | EquivalentKeyT<Key>>;
 
 type RecordPathT<Value> = {
-  [Key in keyof Value]-?: [Key, ...CalculatedPathT<Value[Key]>] | [Key];
+  [Key in keyof Value]-?: [string extends Key ? string | number : Key, ...([] | CalculatedPathT<Value[Key]>)];
 }[keyof Value];
 
 /**
@@ -46,8 +53,8 @@ type RecordPathT<Value> = {
  * String paths always traverse the components described by {@link toPath}.
  * Pass a segment array for literal dots, brackets, and empty keys, or to mix
  * string, numeric, and symbol keys in one path. An empty array yields the fallback.
- * Undeclared Object prototype members include the fallback in the result type
- * because a record can have a null prototype.
+ * If an override is optional or missing, the result type accounts for both
+ * the inherited Object member and the fallback on a null-prototype record.
  *
  * @group Object
  * @since 1.0.0
@@ -90,7 +97,7 @@ export function get(value: RecordT, property: PropertyT, fallback?: unknown): un
  * @typeParam Value The object, array, or leaf type.
  */
 export type CalculatedPathT<Value> = Value extends ReadonlyArray<infer Element>
-  ? [`${ number }`, ...CalculatedPathT<Element>] | [`${ number }`]
+  ? [`${ number }`, ...CalculatedPathT<Element>] | [`${ number }`] | [keyof typeof Object.prototype]
   : Value extends RecordT ? RecordPathT<Value> | [keyof typeof Object.prototype] : [];
 
 /**
@@ -100,9 +107,9 @@ export type CalculatedPathT<Value> = Value extends ReadonlyArray<infer Element>
  * @typeParam Path The path tuple to represent.
  */
 export type CalculatedPropertyT<Path extends unknown[]> = Path extends [infer First]
-  ? Extract<First, PropertyKey> | (First extends number ? StringKeyT<First> : EquivalentKeyT<First>)
+  ? Extract<First, PropertyKey> | (First extends number ? StringPathComponentT<First> : EquivalentKeyT<First>)
   : Path extends [...infer Initial, infer Last]
-    ? `${ Extract<CalculatedPropertyT<Initial>, string> }${ `.${ StringKeyT<Last> }` | BracketKeyT<StringKeyT<Last>> }`
+    ? `${ Extract<CalculatedPropertyT<Initial>, string> }${ PathSuffixT<StringPathComponentT<Last>> }`
     : never;
 
 /**

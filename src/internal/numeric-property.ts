@@ -14,9 +14,12 @@ type SegmentT<Key> = Key extends number
 
 type SegmentPathT<Path extends unknown[]> = { readonly [Index in keyof Path]: SegmentT<Path[Index]>; };
 
-// Support paths when callers specify only the value type.
+// With an explicit row type a string index signature widens numeric strings
+// to string. Keep integer strings since a decimal point separates components.
+type DefaultKeyT<Key> = string extends Key ? Exclude<Key, string> | `${ bigint }` : Key;
+
 export type DefaultPropertyT<Value, Path extends unknown[] = CalculatedPathT<Value>>
-  = CalculatedPropertyT<Path> | SegmentPathT<Path>;
+  = DefaultKeyT<CalculatedPropertyT<Path>> | SegmentPathT<Path>;
 
 export type NumericPropertyT<Value, Property extends PropertyT> = Property extends PropertyT
   ? NumericScoreT<ValueAtT<Value, PathT<Property>>> extends never ? never : Property

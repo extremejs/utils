@@ -132,7 +132,7 @@ it("recognizes foreign Math without relying on a configurable function", () => {
 it("distinguishes a record with its own parser from JSON missing its parser", () => {
   const record = Object.defineProperties({}, {
     [Symbol.toStringTag]: { value: "JSON" },
-    parse               : { value: () => 1 },
+    parse               : { value: () => "[native code]" },
   });
   const [json] = foreignValues("Reflect.deleteProperty(JSON, 'parse'); JSON");
 
