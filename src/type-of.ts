@@ -19,6 +19,8 @@ export function typeOf<Value>(value: Value): TYPE {
 /**
  * All `typeof` results.
  * @group Other
+ * @example
+ * typeOf(null) === TYPE.OBJECT; // => true
  */
 export enum TYPE {
   BIGINT = "bigint",

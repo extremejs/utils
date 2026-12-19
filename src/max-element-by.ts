@@ -17,7 +17,8 @@ import { type PropertyT } from "./to-path.js";
  * @param iteratee A callback returning a number, or a key or path to a numeric property.
  * @returns The first winning element, or `undefined` if no score qualifies.
  * @see {@link maxBy} to return the score.
- * @see {@link https://lodash.com/docs/4.18.1#maxBy | Lodash maxBy}
+ * @see {@link https://lodash.com/docs/4.18.1#maxBy | Lodash maxBy} as `_.maxBy(values, selector)`.
+ * For a segment array, use `_.maxBy(values, _.property(segments))` because Lodash treats an array selector as a match.
  * @example
  * maxElementBy([{ stats: { score: 1 } }, { stats: { score: 3 } }], ["stats", "score"]); // => { stats: { score: 3 } }
  */

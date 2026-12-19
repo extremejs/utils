@@ -17,7 +17,8 @@ import { type PropertyT } from "./to-path.js";
  * @param iteratee A callback returning a number, or a key or path to a numeric property.
  * @returns The first winning element, or `undefined` if no score qualifies.
  * @see {@link minBy} to return the score.
- * @see {@link https://lodash.com/docs/4.18.1#minBy | Lodash minBy}
+ * @see {@link https://lodash.com/docs/4.18.1#minBy | Lodash minBy} as `_.minBy(values, selector)`.
+ * For a segment array, use `_.minBy(values, _.property(segments))` because Lodash treats an array selector as a match.
  * @example
  * minElementBy([{ stats: { score: 1 } }, { stats: { score: 3 } }], ["stats", "score"]); // => { stats: { score: 1 } }
  */

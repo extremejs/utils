@@ -26,6 +26,8 @@ export function objectToString(value: unknown): `[object ${ string }]` {
  * Host objects and custom `Symbol.toStringTag` values may produce other tags.
  * These tags are labels, and a custom tag can resemble a built-in tag.
  * @group Other
+ * @example
+ * objectToStringTag(new Map()) === OBJECT_STRING_TAG.MAP; // => true
  */
 export enum OBJECT_STRING_TAG {
   ARRAY = "Array",
