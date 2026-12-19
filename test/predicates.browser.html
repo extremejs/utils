@@ -55,6 +55,10 @@
     check("tagged arguments without a native host check", isArguments(tagged(args, "custom")), false);
     check("Arguments tag stand-in", isArguments(tagged({ length: 1 }, "Arguments")), false);
     check("foreign Math is not a plain record", isPlainObject(foreign.Math), false);
+    check("foreign JSON namespace", isPlainObject(foreign.JSON), false);
+    check("record tagged JSON", isPlainObject(tagged({}, "JSON")), true);
+    const date = Object.setPrototypeOf(new foreign.Date(0), foreign.Object.prototype);
+    check("foreign date with a record prototype and a custom tag", isPlainObject(tagged(date, "custom")), false);
     check("foreign typed array with a custom tag", isTypedArray(tagged(new foreign.Uint8Array(1), "custom")), true);
     check("typed array tag stand-in", isTypedArray(tagged({ length: 1 }, "Uint8Array")), false);
     check("foreign populated map", isEmpty(new foreign.Map([[1, 2]])), false);

@@ -5,7 +5,10 @@
   ],
   "entryPointStrategy": "resolve",
   "intentionallyNotExported": [
-    "src/get.ts:BracketKeyT",
+    "src/get.ts:EquivalentKeyT",
+    "src/get.ts:PathSuffixT",
+    "src/get.ts:RecordPathT",
+    "src/get.ts:StringPathComponentT",
     "src/get.ts:ValueAtKeyT",
     "src/is-instance-of.ts:InstanceTarget",
     "src/internal/numeric-property.ts:DefaultPropertyT",
