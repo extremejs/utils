@@ -92,7 +92,7 @@
     "#test": "./test/index.ts"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.2.4",
+    "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.2.4",
     "@commitlint/types": "21.2.3",
     "@pnpm/types": "1102.1.4",
