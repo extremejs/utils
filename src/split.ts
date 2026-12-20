@@ -31,6 +31,8 @@ export function split(string: string, separator?: string, limit?: number): strin
  * @param separator The delimiter. An empty or undefined separator splits into Unicode symbols.
  * @param limit An optional maximum result length, converted to an unsigned 32-bit integer.
  * @returns The pieces in order, including any regex captures. Unmatched captures are `undefined`.
+ * @see {@link https://lodash.com/docs/4.18.1#split | Lodash split} as `_.split(string, separator, limit)`.
+ * Lodash keeps the whole string when the separator is omitted.
  * @example
  * split("a;b", /(;)|(,)/); // => ["a", ";", undefined, "b"]
  */

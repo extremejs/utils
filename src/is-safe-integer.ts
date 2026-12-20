@@ -18,11 +18,15 @@ export function isSafeInteger(value: unknown): value is number {
 /**
  * The smallest safe integer, equal to `Number.MIN_SAFE_INTEGER`.
  * @group Number
+ * @example
+ * isSafeInteger(MIN_SAFE_INTEGER - 1); // => false
  */
 export const MIN_SAFE_INTEGER = Number.MIN_SAFE_INTEGER;
 
 /**
  * The largest safe integer, equal to `Number.MAX_SAFE_INTEGER`.
  * @group Number
+ * @example
+ * isSafeInteger(MAX_SAFE_INTEGER); // => true
  */
 export const MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER;

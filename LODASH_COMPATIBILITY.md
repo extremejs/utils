@@ -4,6 +4,8 @@ Compatibility tests and benchmarks use the main [`lodash` package at 4.18.1](htt
 
 The [pinned API reference](https://github.com/lodash/lodash/blob/4.18.1/doc/README.md) defines the inventory scope. `lodash/fp` is outside that scope. Find aliases alongside their canonical entries. **Covered** describes the supported ExtremeJS call, **Partial** identifies a specific capability still to port, **Missing** marks a capability without an ExtremeJS utility, and **Deferred** marks wrapper work reserved for a later design.
 
+Use the [Lodash import skill](.agents/skills/import-lodash/SKILL.md) to plan a category (`$grilling $import-lodash Array`) or port named methods (`$import-lodash take, takeRight`). Carry the [established conventions](.agents/skills/import-lodash/references/conventions.md) into one category spec and group related methods into tickets.
+
 | Inventory section | Family ticket |
 | --- | --- |
 | [Array and Collection](#array-and-collection) | [#283](https://github.com/extremejs/utils/issues/283) |
@@ -102,7 +104,9 @@ Sparse copies, differing string result types, and empty-array fill identity are 
 | --- | --- | --- |
 | `_.add(a, b)`, `_.divide(a, b)`, `_.multiply(a, b)`, `_.subtract(a, b)` | `add(a, b)`, `divide(a, b)`, `multiply(a, b)`, `subtract(a, b)` | **Covered** for two numbers. Supply both operands. Lodash also handles omitted operands and accepts nonnumeric operands. |
 | `_.max(numbers)`, `_.min(numbers)` | `max(numbers)`, `min(numbers)` | **Covered** for numeric extrema. ExtremeJS skips holes, propagates `NaN`, and uses `-Infinity` for an empty maximum and `Infinity` for an empty minimum. Lodash skips `NaN` and uses `undefined` when nothing qualifies. ExtremeJS orders the two signed zeros, while Lodash keeps the first tied value. |
-| `_.maxBy(values, selector)`, `_.minBy(values, selector)` | `maxElementBy(values, selector)`, `minElementBy(values, selector)` | **Covered** for numeric selectors. Both return the first original element on ties, including signed zeros, accept infinities, and skip missing, nullish and `NaN` scores. Both return `undefined` when no score qualifies. Use `maxBy*` or `minBy*` to get the score in ExtremeJS. |
+| `_.maxBy(values, selector)`, `_.minBy(values, selector)` | `maxElementBy(values, selector)`, `minElementBy(values, selector)` | **Covered** for numeric selectors. Both return the first original element on ties, including signed zeros, accept infinities, and skip missing, nullish and `NaN` scores. Both return `undefined` when no score qualifies. |
+| Select the score of the `_.maxBy` winner | `maxBy(values, selector)`, `maxByFn(values, callback)`, `maxByProperty(values, path)` | Returns the greatest score. An empty array yields `-Infinity`. |
+| Select the score of the `_.minBy` winner | `minBy(values, selector)`, `minByFn(values, callback)`, `minByProperty(values, path)` | Returns the least score. An empty array yields `Infinity`. |
 | `_.mean(numbers)` | `mean(numbers)` | **Covered**. Both divide by the full array length and return `NaN` for an empty array. A nonempty array of only holes produces zero in ExtremeJS and `NaN` in Lodash. |
 | `_.meanBy(values, selector)` | `meanBy(values, selector)`, `meanByFn(values, callback)`, `meanByProperty(values, path)` | **Covered** for numeric averages by callback or property path. Both divide by the full length. ExtremeJS skips holes during summation and treats missing or nullish properties as zero. Lodash skips `undefined` results and adds `null` as a value. When every lookup in a nonempty array yields `undefined`, ExtremeJS returns zero and Lodash returns `NaN`. |
 | `_.sum(numbers)` | `sum(numbers)` | **Covered**. Both return zero for an empty array and propagate `NaN`. A nonempty array of only holes yields zero in ExtremeJS and `undefined` in Lodash. |
@@ -117,7 +121,7 @@ The [Lodash Math API](https://lodash.com/docs/4.18.1#add) also includes `ceil`, 
 
 ### Upstream scenario decisions
 
-Each mapped export has a colocated `lodash compatibility` suite. Scenarios outside the typed input contracts are recorded here.
+Each mapped export has a colocated `lodash compatibility` suite. [`element-by.spec.ts`](src/element-by.spec.ts) compares both winning-element exports by reference, including ties and sparse inputs. The score variants have separate specs. Scenarios outside the typed input contracts are recorded here.
 
 | Lodash 4.18.1 scenario source | Coverage and decision |
 | --- | --- |
@@ -200,6 +204,8 @@ The workloads use dense arrays with numeric values at every path so both librari
 The [Lodash Number API](https://lodash.com/docs/4.18.1#clamp) entries `clamp`, `inRange`, and `random` are **Missing**. `isPositive` only checks sign, with distinct results for signed zero. `isIndex` checks an integer index within a bound. Lodash's `inRange` checks a general numeric interval and can also accept fractions, so it serves a different use case.
 
 `isEven`, `isOdd`, `isPositive`, and `isIndex` have no public Lodash counterparts or paired benchmarks. The pinned [private `isIndex` test cases](https://github.com/lodash/lodash/blob/4.18.1/test/test.js#L931-L971) inform the local tests for canonical decimal strings, fractions, negative indices, and the exclusive length bound. Calling a private Lodash module or combining public predicates would measure a different API.
+
+`MIN_SAFE_INTEGER` and `MAX_SAFE_INTEGER` expose the native bounds used by [`isSafeInteger`](src/is-safe-integer.ts). Lodash exposes the predicate only.
 
 ### Bugs fixed
 
@@ -427,6 +433,8 @@ These predicate mappings cover the built-in checks in the [Lodash Lang API](http
 | `_.toString(value)` | | **Missing**. Lodash converts values to strings, including `""` for nullish values and `"-0"` for negative zero. ExtremeJS `objectToString` and `objectToStringTag` report object tags. |
 
 Lodash has no public equivalent for `typeOf` and `isTypeOf` (native `typeof`), `isInstanceOf` (native `instanceof`), `prototypeOf` (native `Object.getPrototypeOf`), or `objectToString` and `objectToStringTag` (native `Object.prototype.toString` and its tag). See [Object, Path, and Iteratee](#object-path-and-iteratee) for `isPrototype`.
+
+The related enums `TYPE` and `OBJECT_STRING_TAG` and the native references `OBJECT_CONSTRUCTOR` and `OBJECT_PROTOTYPE` are also ExtremeJS-only exports.
 
 ### Upstream scenario decisions
 

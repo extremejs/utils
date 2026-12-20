@@ -24,14 +24,18 @@
  */
 
 /**
- * Represents the Object constructor.
+ * The native `Object` constructor.
  * @group Object
+ * @example
+ * OBJECT_CONSTRUCTOR.keys({ a: 1 }); // => ["a"]
  */
 export const OBJECT_CONSTRUCTOR: ObjectConstructor = Object;
 
 /**
- * Represents the Object prototype.
+ * The native `Object.prototype` shared by ordinary objects.
  * @group Object
+ * @example
+ * Object.getPrototypeOf({}) === OBJECT_PROTOTYPE; // => true
  */
 // oxlint-disable-next-line typescript/no-wrapper-object-types
 export const OBJECT_PROTOTYPE: Object = OBJECT_CONSTRUCTOR.prototype;
