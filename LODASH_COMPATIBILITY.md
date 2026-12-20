@@ -4,7 +4,7 @@ Compatibility tests and benchmarks use the main [`lodash` package at 4.18.1](htt
 
 The [pinned API reference](https://github.com/lodash/lodash/blob/4.18.1/doc/README.md) defines the inventory scope. `lodash/fp` is outside that scope. Find aliases alongside their canonical entries. **Covered** describes the supported ExtremeJS call, **Partial** identifies a specific capability still to port, **Missing** marks a capability without an ExtremeJS utility, and **Deferred** marks wrapper work reserved for a later design.
 
-To port a method, follow the [Lodash import skill](.agents/skills/import-lodash/SKILL.md) or invoke it with one name, for example `$import-lodash take`.
+Use the [Lodash import skill](.agents/skills/import-lodash/SKILL.md) to plan a category (`$grilling $import-lodash Array`) or port named methods (`$import-lodash take, takeRight`). Carry the [established conventions](.agents/skills/import-lodash/references/conventions.md) into one category spec and group related methods into tickets.
 
 | Inventory section | Family ticket |
 | --- | --- |
